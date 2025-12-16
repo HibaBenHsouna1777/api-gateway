@@ -1,0 +1,4 @@
+com\university\soa\gateway\ApiGatewayApplication.class
+com\university\soa\gateway\config\CorsConfig.class
+com\university\soa\gateway\config\GatewayConfig.class
+com\university\soa\gateway\filter\LoggingFilter.class

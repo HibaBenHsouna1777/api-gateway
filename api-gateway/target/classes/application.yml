@@ -1,0 +1,81 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        # Route vers le Billing Service (SOAP)
+        - id: billing-service-soap
+          uri: http://localhost:5046
+          predicates:
+            - Path=/billing/soap/**
+          filters:
+            - RewritePath=/billing/soap/(?<segment>.*), /$\{segment}
+            - AddResponseHeader=X-Service, BillingService-SOAP
+        
+        # Route vers le Billing Service (REST)
+        - id: billing-service-rest
+          uri: http://localhost:5046
+          predicates:
+            - Path=/billing/api/**
+          filters:
+            - RewritePath=/billing/api/(?<segment>.*), /api/$\{segment}
+            - AddResponseHeader=X-Service, BillingService-REST
+        
+        # Route vers le Grade Service (REST)
+        - id: grade-service
+          uri: http://localhost:8000
+          predicates:
+            - Path=/grades/**
+          filters:
+            - RewritePath=/grades/(?<segment>.*), /api/$\{segment}
+            - AddResponseHeader=X-Service, GradeService
+      
+      # Configuration globale CORS
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origins: "*"
+            allowed-methods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowed-headers: "*"
+            allow-credentials: false
+
+# Configuration Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+  endpoint:
+    health:
+      show-details: always
+
+# Informations de l'application
+info:
+  app:
+    name: University SOA API Gateway
+    description: Gateway pour router les requêtes vers les microservices
+    version: 1.0.0
+    services:
+      - name: Billing Service
+        endpoints:
+          - /billing/api/** (REST)
+          - /billing/soap/** (SOAP)
+      - name: Grade Service
+        endpoints:
+          - /grades/** (REST)
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO
+    reactor.netty: INFO
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
